@@ -1,0 +1,110 @@
+{
+ "id": "hyd",
+ "name": "Hyderabad",
+ "boundary": "GHMC, Cyberabad and Malkajgiri municipal corporations (split 11 Feb 2026) and Secunderabad Cantonment Board; 12 zones, 60 circles, 300 wards (delimitation G.O.Ms. 291/292, 24 Dec 2025)",
+ "bbox": [
+  78.13,
+  17.08,
+  78.84,
+  17.75
+ ],
+ "crs": "EPSG:4326",
+ "built": "2026-12-19",
+ "counts": {
+  "wards": 300,
+  "circles": 60,
+  "zones": 12,
+  "corporations": 4,
+  "pincodes": 126,
+  "micro_areas": 1842,
+  "areas": 392,
+  "roads": 200208,
+  "places": 1879,
+  "addresses": 12406,
+  "buildings_in_city": 777755
+ },
+ "sources": [
+  {
+   "layer": "wards, circles, zones, corporations",
+   "source": "Hyderabad Urban Observatory, independent digitisation of GHMC's published maps, github.com/hulf-observatory/hyderabad-data (release 2026-10-07)",
+   "as_of": "2025-12 delimitation, 2026-02 split",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "layer": "pincodes",
+   "source": "India Post All India Pincode Boundary, data.gov.in, mirrored in github.com/yashveeeeeeer/india-geodata",
+   "as_of": "2025",
+   "licence": "GODL-India"
+  },
+  {
+   "layer": "roads, places, addresses, buildings, lakes, parks, complexes",
+   "source": "OpenStreetMap, Geofabrik India Southern Zone extract cut to 78.13,17.08 to 78.84,17.75",
+   "as_of": "2026-12-18T21:21Z",
+   "licence": "ODbL 1.0"
+  },
+  {
+   "layer": "extra lake outlines",
+   "source": "Telangana lake full-tank-level survey via Hyderabad Urban Observatory (lakes_tanks)",
+   "as_of": "2019",
+   "licence": "as published"
+  },
+  {
+   "layer": "areas and micro-areas",
+   "source": "built in this repo (pipeline/hyderabad 05-09)",
+   "as_of": "2026-12-19",
+   "licence": "ODbL 1.0 (derived)"
+  }
+ ],
+ "checks": {
+  "wards": 300,
+  "wards_by_corp": {
+   "GHMC": 150,
+   "Cyberabad": 76,
+   "Malkajgiri": 74
+  },
+  "circles": 60,
+  "zones": 12,
+  "zones_circles_wards_by_corp": {
+   "Cyberabad": {
+    "zones": 3,
+    "circles": 16,
+    "wards": 76
+   },
+   "GHMC": {
+    "zones": 6,
+    "circles": 30,
+    "wards": 150
+   },
+   "Malkajgiri": {
+    "zones": 3,
+    "circles": 14,
+    "wards": 74
+   }
+  },
+  "ward_ids_1_to_300": true,
+  "city_area_km2": 2044.2,
+  "ward_area_km2": 1956.5,
+  "ward_overlap_km2": 0.048,
+  "land_without_ward_km2": 87.8,
+  "land_without_ward_pieces_over_0.5km2": [
+   42.8,
+   22.5,
+   22.4
+  ],
+  "corp_area_km2": {
+   "Cyberabad": 635.61,
+   "Malkajgiri": 652.62,
+   "GHMC": 713.18,
+   "Secunderabad Cantonment": 44.57
+  },
+  "pincodes_touching_city": 126,
+  "pincode_dupes": 0,
+  "pincode_cover_of_city": 1.0,
+  "pincode_overlap_km2": -0.0
+ },
+ "accuracy": {
+  "micro_areas": "733 held-out OSM addresses naming a locality: 66% land in that micro-area, 99% in it or a neighbour (nearest-point baseline 59%). KPHB phases 56% exact (n=18).",
+  "pincodes": "6,835 OSM addresses with a PIN: 78% inside that PIN's polygon, 88% within 500 m",
+  "buildings_in_named_micro_areas": 0.918
+ }
+}

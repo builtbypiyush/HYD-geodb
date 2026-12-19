@@ -1,0 +1,22 @@
+{
+ "roads": 200208,
+ "places": 1879,
+ "named": 9335,
+ "pois": 26981,
+ "addr": 12406,
+ "buildings": 1604095,
+ "buildings_by_type": {
+  "yes": 1540599,
+  "residential": 40243,
+  "house": 13692,
+  "apartments": 4071,
+  "commercial": 1475,
+  "school": 944,
+  "bungalow": 450,
+  "construction": 293,
+  "industrial": 292,
+  "roof": 210,
+  "retail": 209,
+  "shed": 198
+ }
+}

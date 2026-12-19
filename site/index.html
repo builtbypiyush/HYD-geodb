@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyderabad base map</title>
+<meta name="claude:search" content="An interactive vector map of Hyderabad: GHMC, Cyberabad and Malkajgiri corporations and Secunderabad Cantonment, 12 zones, 60 circles, 300 wards, India Post pincode boundaries, the OpenStreetMap road network, lakes, parks, apartment complexes and 1,842 micro-areas. Click anywhere to see its micro-area, ward, circle, zone, corporation and PIN, or search a locality, ward or PIN. A city atlas and base layer for pickup and delivery tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--surface-page:light-dark(#fbfbf9,#0d0d0c);--surface-card:light-dark(#ffffff,#181817);--surface-sunken:light-dark(#eaeae7,#242423);--surface-inverse:light-dark(#0f0f0f,#fbfbf9);--map-out:light-dark(#e4e3df,#080808);
+--ink-primary:light-dark(#0f0f0f,#fbfbf9);--ink-secondary:light-dark(#4e4e4c,#c7c7c4);--ink-tertiary:light-dark(#757572,#9d9d99);--ink-quaternary:light-dark(#9d9d99,#757572);--ink-inverse:light-dark(#fbfbf9,#0f0f0f);
+--border-subtle:light-dark(#eaeae7,#242423);--border-moderate:light-dark(#dcdcd9,#333332);--border-intense:light-dark(#c7c7c4,#4e4e4c);
+--brand-primary:light-dark(#00818f,#00a7c5);--brand-hover:light-dark(#107681,#0ca5b6);--brand-subtle:light-dark(#dcf7fa,#104247);--brand-on-subtle:light-dark(#1b5a61,#b1e4ea);
+--seq-200:light-dark(#b1e4ea,#1b5a61);--seq-300:light-dark(#7fd0d9,#107681);--seq-400:light-dark(#0ca5b6,#00818f);--seq-500:light-dark(#00818f,#0ca5b6);--seq-700:light-dark(#1b5a61,#b1e4ea);
+--status-warning:#d6a600;--shadow-card:light-dark(0 1px 2px rgba(15,15,15,.04),0 1px 2px rgba(0,0,0,.4)),light-dark(0 4px 12px rgba(15,15,15,.04),0 4px 12px rgba(0,0,0,.3));
+--sans:"Host Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--surface-page);color:var(--ink-primary);font:400 16px/26px var(--sans);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px}
+.num{font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+@media(max-width:600px){.wrap{padding:0 20px}}
+.top{padding:48px 0 32px}
+.over{font:500 12px/16px var(--sans);letter-spacing:.06em;color:var(--ink-secondary);margin:0 0 12px}
+h1{font:400 clamp(32px,4vw,44px)/1.15 Newsreader,Georgia,serif;letter-spacing:-.01em;margin:0 0 12px;max-width:22ch;text-wrap:balance}
+.lede{max-width:68ch;color:var(--ink-secondary);margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;margin-top:32px;border-top:1px solid var(--border-subtle);padding-top:24px}
+.fig b{display:block;font:500 36px/40px var(--mono);letter-spacing:-.01em}
+.fig span{font-size:14px;line-height:22px;color:var(--ink-secondary)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-block:1px solid var(--border-subtle)}
+#map{height:min(80vh,840px);min-height:480px;background:var(--map-out)}
+.side{background:var(--surface-page);border-left:1px solid var(--border-subtle);height:min(80vh,840px);min-height:480px;overflow:auto;padding:24px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}#map{height:68vh}.side{height:auto;border-left:0;border-top:1px solid var(--border-subtle)}}
+.side h2{font:500 16px/24px var(--sans);margin:24px 0 8px}.side h2:first-child{margin-top:0}
+.search input{width:100%;height:44px;border:1px solid var(--border-moderate);border-radius:8px;padding:0 12px;background:var(--surface-card);font-size:16px}
+#results{list-style:none;margin:8px 0 0;padding:0;border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle);background:var(--surface-card)}
+#results:empty{display:none}
+#results button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;text-align:left;border:0;background:none;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border-subtle);font-size:14px}
+#results li:last-child button{border-bottom:0}
+#results button:hover,#results button:focus-visible{background:var(--surface-page)}
+#results small{color:var(--ink-secondary);white-space:nowrap}
+.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:8px;box-shadow:var(--shadow-card);padding:16px}
+#info .empty{color:var(--ink-secondary);font-size:14px;line-height:22px}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:14px;line-height:22px}
+#info dt{color:var(--ink-secondary)}#info dd{margin:0}
+#info .head{font:500 20px/28px var(--sans);margin-bottom:8px}
+#info .head small{display:block;font:400 12px/18px var(--mono);color:var(--ink-secondary);margin-top:2px}
+.btn{margin-top:12px;min-height:36px;border:1px solid var(--border-moderate);background:var(--surface-card);border-radius:8px;padding:0 12px;cursor:pointer;font-size:14px}
+.layers{display:grid;gap:2px}
+.layers label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-size:14px}
+.layers input{width:16px;height:16px;accent-color:var(--brand-primary)}
+.status{font-size:12px;line-height:18px;color:var(--ink-tertiary);margin-top:16px}
+.mapbox{position:relative}
+.leaflet-container{font-family:var(--sans);background:var(--map-out)}
+.leaflet-bar{border:1px solid var(--border-subtle)!important;box-shadow:var(--shadow-card)!important;border-radius:8px!important;overflow:hidden}
+.leaflet-control-zoom a{color:var(--ink-primary)!important;background:var(--surface-card)!important;border-color:var(--border-subtle)!important}
+.leaflet-control-scale-line{background:var(--surface-card);color:var(--ink-secondary);border-color:var(--ink-tertiary)}
+.leaflet-control-attribution{background:var(--surface-card)!important;color:var(--ink-secondary)}.leaflet-control-attribution a{color:var(--ink-secondary)}
+#coord:empty{display:none}
+#coord{position:absolute;left:12px;bottom:32px;z-index:800;background:var(--surface-card);border:1px solid var(--border-subtle);color:var(--ink-secondary);font:400 12px var(--mono);padding:2px 8px;border-radius:6px;pointer-events:none}
+#load{position:absolute;inset:0;z-index:900;display:grid;place-items:center;background:var(--map-out);color:var(--ink-secondary);font-size:14px}
+.notes{padding:64px 0}
+.notes h2{font:500 24px/32px var(--sans);margin:0 0 8px}
+.notes h3{font:500 16px/24px var(--sans);margin:48px 0 12px}
+.notes .lede{margin-bottom:32px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.check{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:8px;box-shadow:var(--shadow-card);padding:20px 24px}
+.check b{display:block;font:500 24px/32px var(--mono);letter-spacing:-.01em}
+.pill-w{display:inline-block;font:500 12px/18px var(--sans);color:var(--ink-secondary);border:1px solid var(--border-moderate);border-radius:999px;padding:0 8px;margin-top:4px}
+.pill-w::before{content:"\25B2  ";color:var(--status-warning)}.check p{margin:8px 0 0;font-size:14px;line-height:22px;color:var(--ink-secondary)}
+.how,.gaps{max-width:78ch;padding-left:20px;margin:0;color:var(--ink-secondary)}.how li,.gaps li{margin-bottom:8px}
+.scroll{overflow-x:auto;border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-card)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:22px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--border-subtle);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-weight:500;color:var(--ink-secondary);background:var(--surface-page)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--border-subtle)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--ink-secondary)}}
+footer{border-top:1px solid var(--border-subtle);padding:24px 0 48px;font-size:12px;line-height:18px;color:var(--ink-secondary)}
+</style>
+<header class="top"><div class="wrap">
+ <p class="over">HYDERABAD · BASE MAP</p>
+ <h1>Hyderabad, mapped down to the colony</h1>
+ <p class="lede">The base layer for pickup, delivery and batching tools. All three corporations, GHMC, Cyberabad and Malkajgiri, plus Secunderabad Cantonment, are cut into 1,842 micro-areas along real roads and named the way people say them: Madhapur, Kondapur, KPHB Colony 6th Phase. Lakes and parks are real outlines, and 897 named apartment complexes and gated layouts sit on top. Ward, circle, zone, corporation and PIN sit underneath. Click anywhere to see all of them for that spot.</p>
+ <div class="figs">
+  <div class="fig"><b>1,842</b><span>micro-areas in 392 areas</span></div>
+  <div class="fig"><b>300</b><span>wards in 60 circles, 12 zones</span></div>
+  <div class="fig"><b>1,725</b><span>lake, pond and park outlines</span></div>
+  <div class="fig"><b>897</b><span>named complexes and gated layouts</span></div>
+  <div class="fig"><b>7.8 lakh</b><span>buildings, 92% in a named micro-area</span></div>
+  <div class="fig"><b>126</b><span>PIN codes touching the city</span></div>
+ </div>
+</div></header>
+
+<section class="stage">
+ <div class="mapbox"><div id="map" role="region" aria-label="Map of Hyderabad"></div><div id="coord"></div><div id="load">Loading map data…</div></div>
+ <aside class="side">
+  <h2>Find a place</h2>
+  <div class="search"><input id="q" type="search" placeholder="Kondapur, KPHB 6th Phase, 500081…" autocomplete="off" aria-label="Search locality, ward or PIN"><ul id="results"></ul></div>
+  <h2>Selected spot</h2>
+  <div id="info" class="card"><span class="empty">Click the map, or search, to see the micro-area, ward, circle, zone, corporation and PIN for that spot.</span></div>
+  <h2>Layers</h2>
+  <div class="layers" id="layers"></div>
+  <div class="status" id="status"></div>
+ </aside>
+</section>
+
+<section class="notes"><div class="wrap">
+ <h2>How accurate is this map</h2>
+ <p class="lede">Each layer was checked against a source the build did not use. The micro-areas were tested on 733 OpenStreetMap addresses that name a locality, held out from every step of the build.</p>
+ <div class="checks"><div class="check"><b class="num">66% · 99%</b><p>Held-out addresses that land in the micro-area they name, and in it or the one next door (733 addresses). Plain nearest-point splitting scores 59% on the same test.</p></div><div class="check"><b class="num">92%</b><p>Share of the city's 7.8 lakh mapped buildings that sit in a named micro-area. The unnamed land is mostly open: 844 km² that holds 8% of the buildings.</p></div><div class="check"><b class="num">56%</b><span class=pill-w>Weak spot</span><p>KPHB Colony phases (18 addresses). OpenStreetMap has 7 of its 15 phases, so the rest of KPHB stays as one unit. Every miss lands one polygon over.</p></div><div class="check"><b class="num">150 · 76 · 74</b><p>Wards in GHMC, Cyberabad and Malkajgiri, in 30, 16 and 14 circles and 6, 3 and 3 zones. 300 wards, numbered 1 to 300 with no gaps.</p></div><div class="check"><b class="num">2,044 km²</b><p>Mapped area, against the "nearly 2,000 km²" given for the expanded GHMC. It includes Secunderabad Cantonment (45 km²). Ward overlaps total 0.05 km².</p></div><div class="check"><b class="num">78% · 88%</b><span class=pill-w>Weak spot</span><p>OpenStreetMap addresses that carry a PIN and land inside that PIN's polygon, and within 500 m of it (6,835 addresses). A pincode is not a neighbourhood.</p></div><div class="check"><b class="num">100%</b><p>Share of the city covered by India Post 2025 pincode polygons, with no pincode-on-pincode overlap.</p></div><div class="check"><b class="num">105</b><p>Micro-areas named after their ward because OpenStreetMap has no place point for them. Kompally is the biggest.</p></div></div>
+ <h3>How the micro-areas are drawn</h3>
+ <ol class="how">
+   <li>The city is cut into 95,737 street blocks along every OpenStreetMap road, grouped into 5,425 superblocks bounded by main roads.</li>
+   <li>Each block goes to the nearest named place. A superblock under 0.8 km² holding one name goes to it whole, so main roads become the boundary.</li>
+   <li>Half of the street addresses that name a place pull their block toward it. KPHB Colony 1st Phase, missing from OpenStreetMap, was placed from 10 addresses.</li>
+   <li>Where OpenStreetMap has no place point of a ward's name, the ward's name becomes a place at the ward's centre. 121 were added.</li>
+   <li>Land more than 1.2 km from any named evidence is left as an unnamed unit, "Near Bongulur", rather than claimed. Hyderabad's place points sit further apart than Bengaluru's, so the cut-off is wider than Bengaluru's 700 m.</li>
+   <li>Unnamed land that one big named site mostly covers takes its name: Osman Sagar, Himayat Sagar, University of Hyderabad, ISB, IDA Jeedimetla.</li>
+  </ol>
+ <h3>Sources</h3>
+ <div class="scroll"><table class="stack">
+   <thead><tr><th>Layer</th><th>Source</th><th>As of</th><th>Licence</th></tr></thead>
+   <tbody>
+    <tr><td>300 wards, 60 circles, 12 zones, 3 corporations and the cantonment</td><td>Hyderabad Urban Observatory, digitised from GHMC's published ward maps (no official vector release)</td><td>Dec 2025 delimitation, Feb 2026 split</td><td>CC BY 4.0</td></tr>
+    <tr><td>126 pincode boundaries</td><td>India Post, All India Pincode Boundary (data.gov.in)</td><td>2025 release</td><td>GODL India</td></tr>
+    <tr><td>1,842 micro-areas, 392 areas</td><td>Built here from OpenStreetMap place points, ward names, road edges and the training half of 9,054 OpenStreetMap addresses</td><td>18 Dec 2026 inputs</td><td>ODbL</td></tr>
+    <tr><td>Roads, 1.7 lakh segments</td><td>OpenStreetMap, Geofabrik India Southern Zone extract</td><td>18 Dec 2026</td><td>ODbL</td></tr>
+    <tr><td>1,205 lake, pond, park and garden outlines</td><td>OpenStreetMap water and land-use polygons</td><td>18 Dec 2026</td><td>ODbL</td></tr>
+    <tr><td>520 more lake and pond outlines</td><td>Telangana lake full-tank-level survey, via the Hyderabad Urban Observatory, where OpenStreetMap has none</td><td>2019 survey</td><td>As published</td></tr>
+    <tr><td>897 named complexes and gated layouts</td><td>OpenStreetMap residential land use with a name, and named apartment buildings grouped into complexes</td><td>18 Dec 2026</td><td>ODbL</td></tr>
+    <tr><td>7.8 lakh building footprints</td><td>OpenStreetMap</td><td>18 Dec 2026</td><td>ODbL</td></tr>
+    <tr><td>1,566 locality names, 715 landmarks</td><td>OpenStreetMap place and amenity tags</td><td>18 Dec 2026</td><td>ODbL</td></tr>
+   </tbody>
+  </table></div>
+ <h3>Known gaps</h3>
+ <ul class="gaps">
+   <li>The 300-ward layer is an independent digitisation. GHMC has not released vector boundaries, so a ward edge can sit a street off the official map.</li>
+   <li>OpenStreetMap has fewer apartment complexes for Hyderabad than for Bengaluru: 897 against 1,725.</li>
+   <li>Hyderabad numbers few of its layouts. KPHB Colony and Kavuri Hills use phases, and only 7 KPHB phases are in OpenStreetMap. The rest of the city splits by colony and nagar names.</li>
+   <li>844 km² is unnamed land, most of it open ground on the outer edge of the city. It holds 8% of the buildings.</li>
+   <li>Micro-area borders are as good as the nearest main road. A seller's own pin should settle edge cases.</li>
+  </ul>
+</div></section>
+<footer><div class="wrap">Map data © OpenStreetMap contributors (ODbL). Wards, circles, zones and corporations: Hyderabad Urban Observatory (CC BY 4.0). Lake outlines: Telangana lake survey via the Observatory. PIN boundaries: India Post, data.gov.in (GODL India). Same data as the HYD-geodb repo.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="core/map-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=BLRMap.esc;
+const ORDER=['micro','areas','water','com','corp','zones','circles','wards','pins','roads','minor','places','wardnames','lm'];
+let app;
+app=BLRMap.create({el:'map',base:'data/',layers:{corp:{on:true}},
+ onProgress:b=>{$('load').textContent=`Loading map data… ${(b/1048576).toFixed(1)} MB`;},
+ onError:()=>{$('load').textContent='Map data could not load. Reload the page to try again.';},
+ onPick:(lat,lon)=>inspect(lat,lon),
+ onReady:a=>{$('load').remove();$('status').textContent=`${a.D.micro.features.length.toLocaleString('en-IN')} micro-areas, ${a.D.wards.features.length} wards and ${a.D.pincodes.features.length} PIN polygons loaded.`;}});
+$('layers').innerHTML=ORDER.map(k=>`<label><input type="checkbox" data-k="${k}" ${app.lay[k].on?'checked':''}>${esc(app.lay[k].label)}</label>`).join('');
+$('layers').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;app.lay[k].on=e.target.checked;app.sync();});
+function inspect(lat,lon,title,feat){
+ const w=app.where(lat,lon),m=w.micro,p=w.pin,wd=w.ward;
+ app.highlight(lat,lon,feat||w.microF||w.wardF);
+ const rows=[];
+ if(w.gb){const g=w.gb;rows.push([BLRMap.KIND[g.k]||'Open space',`${g.n||'Unnamed'} · ${g.ha>=1?Math.round(g.ha):g.ha} ha`]);}
+ if(w.com)rows.push(['Complex or layout',`${w.com.n} · ${w.com.ha} ha`]);
+ if(m){const src=String(m.src||'');rows.push(['Micro-area',m.named?m.name:`${m.name} (unnamed land)`],['Area',m.area],['Basis',src.startsWith('inferred')?`Placed from ${src.match(/\d+/)?.[0]} street addresses`:src==='fringe_unnamed'?'No named place within 1.2 km':src==='ward_name'?'Ward name (no OpenStreetMap place point)':/^osm_(campus|military|industrial|commercial|green|water|residential)$/.test(src)?'Named site covering most of this land':src==='osm_community'?'OpenStreetMap outline of a named complex':src.startsWith('osm_outline')?'OpenStreetMap locality outline':'OpenStreetMap place and road edges']);}
+ if(wd)rows.push(['Ward',`${wd.wid} · ${wd.name}`],['Circle',`${wd.circle_no} · ${wd.circle}`],['Zone',wd.zone],['Corporation',wd.corp],['Ward area',`${wd.area_km2} km²`]);
+ else rows.push(['Ward','No ward here (cantonment, airport or BHEL land)']);
+ rows.push(['PIN',p?`${p.pin} · ${p.office}`:'No PIN polygon']);if(p)rows.push(['Postal division',p.division]);
+ const head=title||(w.com?w.com.n:w.gb&&w.gb.n?w.gb.n:m&&m.named?m.name:(w.near&&w.nearKm<2?`Near ${w.near.n}`:'Selected spot'));
+ $('info').innerHTML=`<div class="head">${esc(head)}<small>${lat.toFixed(5)}, ${lon.toFixed(5)}</small></div><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><button class="btn" id="cp" type="button">Copy coordinates</button>`;
+ $('cp').onclick=()=>{navigator.clipboard?.writeText(`${lat.toFixed(6)}, ${lon.toFixed(6)}`).then(()=>{$('cp').textContent='Copied';}).catch(()=>{$('cp').textContent='Copy blocked here';});};
+}
+let res=[];
+$('q').addEventListener('input',()=>{res=app.search($('q').value);$('results').innerHTML=res.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.t)}<small>${esc(x.s)}</small></button></li>`).join('');});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&res[0])pick(res[0]);});
+$('results').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(res[+b.dataset.i]);});
+function pick(x){const f=app.go(x);$('results').innerHTML='';$('q').value=x.t;inspect(x.lat,x.lon,x.t,f);}
+app.map.on('mousemove',e=>{$('coord').textContent=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;});
+app.map.on('mouseout',()=>{$('coord').textContent='';});
+for(const td of document.querySelectorAll('.stack td')){const i=[...td.parentNode.children].indexOf(td);td.dataset.l=['Layer','Source','As of','Licence'][i];}
+}
+</script>
+</body>
+</html>

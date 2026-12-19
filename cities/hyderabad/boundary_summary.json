@@ -1,0 +1,47 @@
+{
+ "wards": 300,
+ "wards_by_corp": {
+  "GHMC": 150,
+  "Cyberabad": 76,
+  "Malkajgiri": 74
+ },
+ "circles": 60,
+ "zones": 12,
+ "zones_circles_wards_by_corp": {
+  "Cyberabad": {
+   "zones": 3,
+   "circles": 16,
+   "wards": 76
+  },
+  "GHMC": {
+   "zones": 6,
+   "circles": 30,
+   "wards": 150
+  },
+  "Malkajgiri": {
+   "zones": 3,
+   "circles": 14,
+   "wards": 74
+  }
+ },
+ "ward_ids_1_to_300": true,
+ "city_area_km2": 2044.2,
+ "ward_area_km2": 1956.5,
+ "ward_overlap_km2": 0.048,
+ "land_without_ward_km2": 87.8,
+ "land_without_ward_pieces_over_0.5km2": [
+  42.8,
+  22.5,
+  22.4
+ ],
+ "corp_area_km2": {
+  "Cyberabad": 635.61,
+  "Malkajgiri": 652.62,
+  "GHMC": 713.18,
+  "Secunderabad Cantonment": 44.57
+ },
+ "pincodes_touching_city": 126,
+ "pincode_dupes": 0,
+ "pincode_cover_of_city": 1.0,
+ "pincode_overlap_km2": -0.0
+}
